@@ -15,13 +15,15 @@
 
     $ctrl.gameState = gameState;
 
-    $ctrl.lynchPlayer = lynchPlayer;
+    $ctrl.onTap = onTap;
 
     /**
-     * Function to allow lynching players that can be lynched
+     * Living players can be lynched; dead players can be un-killed
      */
-    function lynchPlayer() {
-      if ($ctrl.canLynch) {
+    function onTap() {
+      if (!$ctrl.player.alive) {
+        gameState.confirmRevive($ctrl.player);
+      } else if ($ctrl.canLynch) {
         gameState.lynchPlayer($ctrl.player);
       }
     }

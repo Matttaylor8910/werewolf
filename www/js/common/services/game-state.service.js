@@ -31,6 +31,8 @@
       lynchPlayer               : lynchPlayer,
       confirmKill               : confirmKill,
       killPlayer                : killPlayer,
+      confirmRevive             : confirmRevive,
+      revivePlayer              : revivePlayer,
       addEventToRecap           : addEventToRecap
     };
 
@@ -211,6 +213,7 @@
       else if (!player.shouldSave) {
         // first off, now they're dead
         player.alive = false;
+        player.diedRound = service.round;
 
         killedForReal(player);
 
@@ -218,6 +221,57 @@
           addEventToRecap(player.name, 'died last night.')
         }
       }
+    }
+
+    /**
+     * Confirm bringing a dead player back to life (to undo a mistake)
+     * @param player
+     */
+    function confirmRevive(player) {
+      $ionicActionSheet.show({
+        buttons: [{ text: 'Bring back to life' }],
+        titleText: 'Un-kill ' + player.name + '?',
+        cancelText: 'Cancel',
+        cancel: function() {},
+        buttonClicked: function() {
+          revivePlayer(player);
+          return true;
+        }
+      });
+    }
+
+    /**
+     * Undo a death: mark the player alive again and reverse the side effects
+     * that killedForReal applied. Linked deaths (lovers, Dire Wolf) are not
+     * revived automatically; the moderator can un-kill each one separately.
+     * @param player
+     */
+    function revivePlayer(player) {
+      if (player.alive) return;
+
+      player.alive = true;
+      player.shouldDie = false;
+      player.eaten = false;
+
+      // the Wolf Cub's revenge kill and the Diseased flag only last until the
+      // next night, so only take them back if the death was this round
+      var diedThisRound = player.diedRound === service.round;
+      delete player.diedRound;
+
+      if (player.role.name === 'Wolf Cub' && diedThisRound) {
+        nightState.setProperty('thisRoundKills', Math.max(0, nightState.thisRoundKills - 1));
+      }
+      if (player.role.name === 'Big Bad Wolf') {
+        nightState.setProperty('thisRoundKills', nightState.thisRoundKills + 1);
+      }
+      if (player.role.name === 'Diseased' && diedThisRound) {
+        nightState.setProperty('diseased', false);
+      }
+
+      // drop their death from last night's recap
+      service.nightRecap = _.reject(service.nightRecap, function(event) {
+        return event.name === player.name && event.eventText === 'died last night.';
+      });
     }
 
     /**
