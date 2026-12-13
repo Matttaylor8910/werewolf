@@ -213,6 +213,7 @@
       else if (!player.shouldSave) {
         // first off, now they're dead
         player.alive = false;
+        player.diedRound = service.round;
 
         killedForReal(player);
 
@@ -252,13 +253,18 @@
       player.shouldDie = false;
       player.eaten = false;
 
-      if (player.role.name === 'Wolf Cub') {
+      // the Wolf Cub's revenge kill and the Diseased flag only last until the
+      // next night, so only take them back if the death was this round
+      var diedThisRound = player.diedRound === service.round;
+      delete player.diedRound;
+
+      if (player.role.name === 'Wolf Cub' && diedThisRound) {
         nightState.setProperty('thisRoundKills', Math.max(0, nightState.thisRoundKills - 1));
       }
       if (player.role.name === 'Big Bad Wolf') {
         nightState.setProperty('thisRoundKills', nightState.thisRoundKills + 1);
       }
-      if (player.role.name === 'Diseased') {
+      if (player.role.name === 'Diseased' && diedThisRound) {
         nightState.setProperty('diseased', false);
       }
 
