@@ -17,7 +17,7 @@
     $ctrl.nightState = nightState;
     $ctrl.players = [];
     $ctrl.weBeKillin = false;
-    $ctrl.dead = gameState.isDead('Spellcaster');
+    $ctrl.dead = gameState.isDead('Troublemaker');
 
     $ctrl.disableMoveOn = disableMoveOn;
     $ctrl.select = select;
